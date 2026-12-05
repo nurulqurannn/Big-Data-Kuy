@@ -29,7 +29,7 @@ st.markdown("---")
 st.image("MBG.jpg", use_container_width=True)
 
 # ── KPI Metrics Row 1 ─────────────────────────────────────────
-st.subheader("📌 Ringkasan Indikator Utama")
+st.subheader("📌Ringkasan Indikator Utama📌")
 
 col1, col2, col3, col4 = st.columns(4)
 
