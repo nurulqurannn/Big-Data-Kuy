@@ -24,7 +24,7 @@ pg = st.navigation(pages, position="sidebar", expanded=True)
 with st.sidebar:
     st.markdown("---")
     st.caption("🍽️ **Dashboard MBG Indonesia 2026**")
-    st.caption("Kelompok 007 — Big Data Analisis")
+    st.caption("Proyek Big Data Kuy — Big Data Analisis")
     st.caption("Danang · Nurul · Diyah")
 
 pg.run()
