@@ -20,10 +20,13 @@ st.title("🍽️ Dashboard Program Makan Bergizi Gratis (MBG)")
 st.markdown(
     "**Analisis Data Distribusi Makanan Bergizi Gratis Nasional Indonesia 2026**  \n"
     "Dashboard ini menyajikan analisis komprehensif terhadap **{:,}** titik distribusi "
-    "di **{}** provinsi seluruh Indonesia.".format(len(df), df["province"].nunique())
+    "di **{}** provinsi seluruh Indonesia."
+    "Disusun untuk memenuhi tugas Praktikum Big Data Analisis".format(len(df), df["province"].nunique())
 )
 
 st.markdown("---")
+
+st.image("MBG.jpg", use_container_width=True)
 
 # ── KPI Metrics Row 1 ─────────────────────────────────────────
 st.subheader("📌 Ringkasan Indikator Utama")
