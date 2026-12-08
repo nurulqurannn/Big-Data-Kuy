@@ -7,22 +7,115 @@ import streamlit as st
 
 st.set_page_config(
     page_title="Dashboard MBG Indonesia 2026",
-    page_icon="🥗",
+    page_icon="🍽️",
     layout="wide",
 )
 
-# Styling ringan untuk sidebar bertema MBG
+# ── Global Custom CSS: Sidebar Navy Resmi & Aksen Emas/Merah-Putih ──
 st.markdown(
     """
     <style>
+    /* Latar utama aplikasi */
+    .stApp {
+        background-color: #f4f7fb;
+    }
+
+    /* Sidebar Navy Gelap seperti ilustrasi */
     [data-testid="stSidebar"] {
-        background-color: #f4f9f4;
-        border-right: 1px solid #dcedc8;
+        background: linear-gradient(180deg, #0b2447 0%, #102e5a 82%, #b71c1c 96%, #ffffff 100%);
+        border-right: 1px solid #1d3e6e;
+    }
+
+    /* Warna teks & ikon di dalam sidebar */
+    [data-testid="stSidebar"] * {
+        color: #f8fafc !important;
+    }
+
+    /* Item navigasi sidebar aktif & hover */
+    [data-testid="stSidebarNav"] a {
+        border-radius: 10px;
+        margin: 3px 10px;
+        padding: 8px 12px;
+        transition: all 0.2s ease;
+    }
+    [data-testid="stSidebarNav"] a:hover {
+        background-color: rgba(255, 255, 255, 0.14) !important;
+    }
+    [data-testid="stSidebarNav"] a[aria-current="page"] {
+        background: linear-gradient(90deg, #1d5ba8 0%, #2b6cb0 100%) !important;
+        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.22);
+        font-weight: 700 !important;
+    }
+
+    /* Header Identitas di Atas Sidebar */
+    .sidebar-brand-top {
+        text-align: center;
+        padding: 0.4rem 0.6rem 0.9rem 0.6rem;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+        margin-bottom: 0.6rem;
+    }
+    .sidebar-emblem {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 54px;
+        height: 54px;
+        border-radius: 50%;
+        background: radial-gradient(circle, #ffd54f 0%, #f59e0b 100%);
+        color: #0b2447 !important;
+        font-size: 1.7rem;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+        margin-bottom: 0.45rem;
+    }
+    .sidebar-brand-title {
+        font-size: 1.05rem;
+        font-weight: 800;
+        line-height: 1.25;
+        color: #ffffff !important;
+        margin: 0;
+    }
+    .sidebar-brand-sub {
+        font-size: 0.74rem;
+        font-style: italic;
+        color: #fde68a !important;
+        margin-top: 0.25rem;
+    }
+
+    /* Kotak Info Bawah Sidebar */
+    .sidebar-footer-card {
+        background-color: rgba(255, 255, 255, 0.10);
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 10px;
+        padding: 0.75rem 0.85rem;
+        margin-top: 0.8rem;
+        font-size: 0.78rem;
+    }
+    .sidebar-slogan {
+        text-align: center;
+        font-weight: 700;
+        font-style: italic;
+        color: #fcd34d !important;
+        font-size: 0.88rem;
+        margin-top: 0.75rem;
+        letter-spacing: 0.2px;
     }
     </style>
     """,
     unsafe_allow_html=True,
 )
+
+# --- Header Branding di Atas Menu Sidebar ---
+with st.sidebar:
+    st.markdown(
+        """
+        <div class="sidebar-brand-top">
+            <div class="sidebar-emblem">🦅</div>
+            <div class="sidebar-brand-title">Program<br>Makan Bergizi Gratis</div>
+            <div class="sidebar-brand-sub">Bersama untuk Generasi Sehat Indonesia</div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 pages = [
     st.Page("page1.py", title="Beranda",       icon="🏠"),
@@ -33,13 +126,24 @@ pages = [
 
 pg = st.navigation(pages, position="sidebar", expanded=True)
 
-# --- Sidebar branding ---
+# --- Footer Branding di Bawah Menu Sidebar ---
 with st.sidebar:
-    st.markdown("---")
-    st.success(
-        "🥗 **Dashboard MBG 2026**\n\n"
-        "Analisis Gizi, Biaya & Distribusi Nasional\n\n"
-        "👥 *Kelompok 007: Danang · Nurul · Diyah*"
+    st.markdown(
+        """
+        <div class="sidebar-footer-card">
+            <div style="font-weight: 700; color: #fde68a !important; margin-bottom: 4px;">
+                📁 Dashboard MBG 2026
+            </div>
+            <div style="color: #e2e8f0 !important; line-height: 1.35;">
+                Analisis Gizi, Biaya &amp; Distribusi Nasional<br>
+                <strong>Kelompok 007:</strong> Danang · Nurul · Diyah
+            </div>
+        </div>
+        <div class="sidebar-slogan">
+            Makan Bergizi,<br>Indonesia Maju
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
 
 pg.run()
