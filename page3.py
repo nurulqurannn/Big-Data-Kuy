@@ -8,8 +8,8 @@ import plotly.express as px
 import plotly.graph_objects as go
 
 # ── Palet warna ──────────────────────────────────────────────
-BLUE_SCALE = ["#EAF2F8", "#BDD7EE", "#7FB3D5", "#3F83B5", "#174A73"]
-BLUE_CATEGORIES = ["#174A73", "#2E75B6", "#5B9BD5", "#9DC3E6", "#D6E6F2"]
+BLUE_SCALE = ["#C5DCEE", "#7FB1D3", "#438AB8", "#1E6596", "#10466F"]
+BLUE_CATEGORIES = ["#10466F", "#1E6596", "#2E7FB0", "#438AB8", "#65A0C8"]
 
 TIER_COLORS = {
     "Exemplary-Gold-Standard": "#5B9BD5",
