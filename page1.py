@@ -21,10 +21,14 @@ st.title("🍽️ Dashboard Program Makan Bergizi Gratis (MBG)")
 jumlah_data = len(df)
 jumlah_provinsi = df["province"].nunique()
 
-st.markdown(
-    "**Analisis Data Distribusi Makanan Bergizi Gratis Indonesia 2026**  \n"
-    "Dashboard ini menyajikan analisis ringkasan data distribusi MBG, mencakup
-sebaran provinsi, biaya, kandungan gizi, dan tingkat kepatuhan program"
+st.markdown("""
+Dashboard ini menyajikan analisis ringkasan data distribusi MBG, 
+mencakup jumlah distribusi, biaya, dan cakupan wilayah di Indonesia.
+
+Melalui dashboard ini, pengguna dapat memperoleh gambaran mengenai
+pemerataan distribusi, variasi biaya antarwilayah, serta karakteristik
+pelaksanaan Program Makan Bergizi Gratis (MBG).
+""")
 
 **Cakupan:** {jumlah_data:,} catatan dari {jumlah_provinsi} provinsi  
 **Periode data:** 2026  
