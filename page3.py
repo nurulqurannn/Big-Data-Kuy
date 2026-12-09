@@ -7,6 +7,17 @@ import pandas as pd
 import plotly.express as px
 import plotly.graph_objects as go
 
+# ── Palet warna ──────────────────────────────────────────────
+BLUE_SCALE = ["#EAF2F8", "#BDD7EE", "#7FB3D5", "#3F83B5", "#174A73"]
+BLUE_CATEGORIES = ["#174A73", "#2E75B6", "#5B9BD5", "#9DC3E6", "#D6E6F2"]
+
+TIER_COLORS = {
+    "Exemplary-Gold-Standard": "#5B9BD5",
+    "Standard-Compliant": "#2E75B6",
+    "Marginal-Quality-At-Risk": "#F2B84B",
+    "Non-Compliant-Intervention-Required": "#C65D5D",
+}
+
 # ── Load data ──────────────────────────────────────────────────
 FILE_PATH = "bigdata_kelompok.csv"
 
