@@ -66,10 +66,13 @@ fig1 = px.bar(
     text="Jumlah",
 )
 fig1.update_layout(
+    template="plotly_white",
+    font=dict(family="Arial", size=13, color="#1F2937"),
+    paper_bgcolor="white",
+    plot_bgcolor="white",
     xaxis_tickangle=-45,
     coloraxis_showscale=False,
     margin=dict(t=10, b=80),
-    height=450,
 )
 fig1.update_traces(textposition="outside")
 st.plotly_chart(fig1, use_container_width=True)
@@ -115,10 +118,13 @@ fig2 = px.bar(
     labels={"province": "Provinsi", "count": "Jumlah", "bgn_program_compliance_tier": "Tier"},
 )
 fig2.update_layout(
+    template="plotly_white",
+    font=dict(family="Arial", size=13, color="#1F2937"),
+    paper_bgcolor="white",
+    plot_bgcolor="white",
     xaxis_tickangle=-45,
-    legend_title="Tier Kepatuhan",
+    coloraxis_showscale=False,
     margin=dict(t=10, b=80),
-    height=500,
 )
 st.plotly_chart(fig2, use_container_width=True)
 
@@ -134,13 +140,15 @@ col_a, col_b = st.columns(2)
 with col_a:
     ben_data = viz_df["beneficiary_category"].value_counts().reset_index()
     ben_data.columns = ["Kategori", "Jumlah"]
-    fig3a = px.pie(
-        ben_data,
-        names="Kategori",
-        values="Jumlah",
-        color_discrete_sequence=px.colors.qualitative.Set2,
-        hole=0.4,
-    )
+    fig3a.update_layout(
+    template="plotly_white",
+    font=dict(family="Arial", size=13, color="#1F2937"),
+    paper_bgcolor="white",
+    plot_bgcolor="white",
+    showlegend=False,
+    margin=dict(t=10, b=10),
+    height=400,
+)
     fig3a.update_traces(textposition="inside", textinfo="percent+label")
     fig3a.update_layout(showlegend=False, margin=dict(t=10, b=10), height=400)
     st.plotly_chart(fig3a, use_container_width=True)
