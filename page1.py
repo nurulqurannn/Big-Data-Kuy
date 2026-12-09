@@ -17,11 +17,19 @@ df = load_data()
 
 # ── Header ─────────────────────────────────────────────────────
 st.title("🍽️ Dashboard Program Makan Bergizi Gratis (MBG)")
+
+jumlah_data = len(df)
+jumlah_provinsi = df["province"].nunique()
+
 st.markdown(
-    "**Analisis Data Distribusi Makanan Bergizi Gratis Nasional Indonesia 2026**  \n"
-    "Dashboard ini menyajikan analisis komprehensif terhadap **{:,}** titik distribusi "
-    "di **{}** provinsi seluruh Indonesia."
-    "Disusun untuk memenuhi tugas Praktikum Big Data Analisis".format(len(df), df["province"].nunique())
+    "**Analisis Data Distribusi Makanan Bergizi Gratis Indonesia 2026**  \n"
+    "Dashboard ini menyajikan analisis ringkasan data distribusi MBG, mencakup
+sebaran provinsi, biaya, kandungan gizi, dan tingkat kepatuhan program
+
+**Cakupan:** {jumlah_data:,} catatan dari {jumlah_provinsi} provinsi  
+**Periode data:** 2026  
+**Sumber/status data:** [Kaggle.com]
+"""
 )
 
 st.markdown("---")
