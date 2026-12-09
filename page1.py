@@ -16,7 +16,17 @@ def load_data():
 df = load_data()
 
 # ── Header ─────────────────────────────────────────────────────
-st.title("🍽️ Dashboard Program Makan Bergizi Gratis (MBG)")
+# --- Header dengan Logo ---
+col_logo_left, col_title, col_logo_right = st.columns([1, 6, 1])
+
+with col_logo_left:
+    st.image("logo_trisakti.png", width=100)
+
+with col_title:
+    st.markdown("## 🍽️ Dashboard Program Makan Bergizi Gratis (MBG)")
+
+with col_logo_right:
+    st.image("logo_bgn.png", width=100)
 
 jumlah_data = len(df)
 jumlah_provinsi = df["province"].nunique()

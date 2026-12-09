@@ -106,7 +106,8 @@ st.markdown(
 
 # --- Header Branding di Atas Menu Sidebar ---
 with st.sidebar:
-    st.markdown(
+     st.image("logo_trisakti.png", width=80)
+     st.markdown(
         """
         <div class="sidebar-brand-top">
             <div class="sidebar-emblem">🦅</div>
@@ -136,7 +137,7 @@ with st.sidebar:
             </div>
             <div style="color: #e2e8f0 !important; line-height: 1.35;">
                 Analisis Gizi, Biaya &amp; Distribusi Nasional<br>
-                <strong>Kelompok 007:</strong> Danang · Nurul · Diyah
+                <strong>Kelompok 001:</strong> Danang · Nurul · Diyah
             </div>
         </div>
         <div class="sidebar-slogan">
