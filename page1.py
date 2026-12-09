@@ -37,7 +37,7 @@ pelaksanaan Program Makan Bergizi Gratis (MBG).
 
 st.markdown("---")
 
-st.image("MBG.jpg", use_container_width=True)
+st.image("sampul mbg.png", use_container_width=True)
 
 # ── KPI Metrics Row 1 ─────────────────────────────────────────
 st.subheader("📌Ringkasan Indikator Utama📌")
