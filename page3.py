@@ -8,15 +8,36 @@ import plotly.express as px
 import plotly.graph_objects as go
 
 # ── Palet warna ──────────────────────────────────────────────
-BLUE_SCALE = ["#C5DCEE", "#7FB1D3", "#438AB8", "#1E6596", "#10466F"]
-BLUE_CATEGORIES = ["#10466F", "#1E6596", "#2E7FB0", "#438AB8", "#65A0C8"]
+BLUE_SCALE = ["#EFF6FB", "#C9DFEF", "#91BDDA", "#4F91BC", "#1D5F89"]
+BLUE_CATEGORIES = ["#174A73", "#286B96", "#3D87AD", "#4F91BC", "#65A5C3"]
+BLUE = "#286B96"
+TEXT = "#243447"
 
 TIER_COLORS = {
-    "Exemplary-Gold-Standard": "#5B9BD5",
-    "Standard-Compliant": "#2E75B6",
-    "Marginal-Quality-At-Risk": "#F2B84B",
-    "Non-Compliant-Intervention-Required": "#C65D5D",
+    "Exemplary-Gold-Standard": "#174A73",
+    "Standard-Compliant": "#438AB8",
+    "Marginal-Quality-At-Risk": "#E4A93B",
+    "Non-Compliant-Intervention-Required": "#B94A48",
 }
+
+def style_figure(fig):
+    """Samakan latar, tipografi, grid, dan warna teks seluruh grafik."""
+    fig.update_layout(
+        template="plotly_white",
+        font=dict(family="Arial, sans-serif", size=13, color=TEXT),
+        paper_bgcolor="#FFFFFF",
+        plot_bgcolor="#FFFFFF",
+        margin=dict(l=20, r=24, t=30, b=30),
+    )
+    fig.update_xaxes(
+        automargin=True, showgrid=True, gridcolor="#E7EDF2",
+        zerolinecolor="#C7D2DC", title_font=dict(color=TEXT), tickfont=dict(color=TEXT),
+    )
+    fig.update_yaxes(
+        automargin=True, showgrid=False, zerolinecolor="#C7D2DC",
+        title_font=dict(color=TEXT), tickfont=dict(color=TEXT),
+    )
+    return fig
 
 # ── Load data ──────────────────────────────────────────────────
 FILE_PATH = "bigdata_kelompok.csv"
@@ -28,7 +49,17 @@ def load_data():
 df = load_data()
 
 st.title("📊 Visualisasi Data MBG")
-st.markdown("Eksplorasi visual terhadap data program Makan Bergizi Gratis Indonesia 2026.")
+st.markdown(
+    """
+    <div style="background:#F1F7FB; border-left:5px solid #286B96; padding:14px 18px;
+                border-radius:6px; color:#243447; font-size:16px; line-height:1.6;">
+      Halaman ini menampilkan pola distribusi, biaya, gizi, sisa makanan, logistik,
+      dan dampak ekonomi lokal pada data Program Makan Bergizi Gratis.
+      Gunakan filter provinsi di sebelah kiri untuk mempersempit data yang ditampilkan.
+    </div>
+    """,
+    unsafe_allow_html=True,
+)
 
 # ── Province filter in sidebar ─────────────────────────────────
 st.sidebar.markdown("### 🎛️ Filter Visualisasi")
@@ -54,27 +85,25 @@ st.markdown("---")
 # ═══════════════════════════════════════════════════════════════
 st.subheader("1️⃣ Distribusi Titik MBG per Provinsi")
 
-prov_data = viz_df["province"].value_counts().reset_index()
+prov_data = viz_df["province"].value_counts().head(15).sort_values().reset_index()
 prov_data.columns = ["Provinsi", "Jumlah"]
 
 fig1 = px.bar(
-    prov_data.head(15),
-    x="Provinsi",
-    y="Jumlah",
-    color="Jumlah",
-    color_continuous_scale="Viridis",
+    prov_data,
+    x="Jumlah",
+    y="Provinsi",
+    orientation="h",
+    color_discrete_sequence=[BLUE],
     text="Jumlah",
+    labels={"Jumlah": "Jumlah catatan", "Provinsi": ""},
 )
+style_figure(fig1)
 fig1.update_layout(
-    template="plotly_white",
-    font=dict(family="Arial", size=13, color="#1F2937"),
-    paper_bgcolor="white",
-    plot_bgcolor="white",
-    xaxis_tickangle=-45,
-    coloraxis_showscale=False,
-    margin=dict(t=10, b=80),
+    showlegend=False,
+    margin=dict(l=10, r=45, t=20, b=20),
+    height=480,
 )
-fig1.update_traces(textposition="outside")
+fig1.update_traces(textposition="outside", textfont=dict(color=TEXT), cliponaxis=False)
 st.plotly_chart(fig1, use_container_width=True)
 
 st.markdown("---")
@@ -90,12 +119,7 @@ tier_order = [
     "Marginal-Quality-At-Risk",
     "Non-Compliant-Intervention-Required",
 ]
-tier_colors_map = {
-    "Exemplary-Gold-Standard": "#2ecc71",
-    "Standard-Compliant": "#3498db",
-    "Marginal-Quality-At-Risk": "#f39c12",
-    "Non-Compliant-Intervention-Required": "#e74c3c",
-}
+tier_colors_map = TIER_COLORS
 
 prov_tier = (
     viz_df.groupby(["province", "bgn_program_compliance_tier"])
@@ -104,27 +128,25 @@ prov_tier = (
 )
 
 # Top 15 provinces by count
-top_provs = viz_df["province"].value_counts().head(15).index.tolist()
+top_provs = viz_df["province"].value_counts().head(15).sort_values().index.tolist()
 prov_tier_top = prov_tier[prov_tier["province"].isin(top_provs)]
 
 fig2 = px.bar(
     prov_tier_top,
-    x="province",
-    y="count",
+    x="count",
+    y="province",
+    orientation="h",
     color="bgn_program_compliance_tier",
     color_discrete_map=tier_colors_map,
     category_orders={"bgn_program_compliance_tier": tier_order},
     barmode="stack",
-    labels={"province": "Provinsi", "count": "Jumlah", "bgn_program_compliance_tier": "Tier"},
+    labels={"province": "", "count": "Jumlah catatan", "bgn_program_compliance_tier": "Tier"},
 )
+style_figure(fig2)
 fig2.update_layout(
-    template="plotly_white",
-    font=dict(family="Arial", size=13, color="#1F2937"),
-    paper_bgcolor="white",
-    plot_bgcolor="white",
-    xaxis_tickangle=-45,
-    coloraxis_showscale=False,
-    margin=dict(t=10, b=80),
+    legend_title="Tier Kepatuhan",
+    margin=dict(l=10, r=20, t=25, b=20),
+    height=520,
 )
 st.plotly_chart(fig2, use_container_width=True)
 
@@ -140,17 +162,16 @@ col_a, col_b = st.columns(2)
 with col_a:
     ben_data = viz_df["beneficiary_category"].value_counts().reset_index()
     ben_data.columns = ["Kategori", "Jumlah"]
-    fig3a.update_layout(
-    template="plotly_white",
-    font=dict(family="Arial", size=13, color="#1F2937"),
-    paper_bgcolor="white",
-    plot_bgcolor="white",
-    showlegend=False,
-    margin=dict(t=10, b=10),
-    height=400,
-)
-    fig3a.update_traces(textposition="inside", textinfo="percent+label")
-    fig3a.update_layout(showlegend=False, margin=dict(t=10, b=10), height=400)
+    fig3a = px.pie(
+        ben_data,
+        names="Kategori",
+        values="Jumlah",
+        color_discrete_sequence=BLUE_CATEGORIES,
+        hole=0.4,
+    )
+    style_figure(fig3a)
+    fig3a.update_traces(textposition="inside", textinfo="percent", textfont=dict(color="white", size=12))
+    fig3a.update_layout(showlegend=True, legend_title_text="Kategori", margin=dict(l=10, r=10, t=20, b=20), height=420)
     st.plotly_chart(fig3a, use_container_width=True)
 
 with col_b:
@@ -164,10 +185,10 @@ with col_b:
         x="Rata-rata Biaya (Rp)",
         y="Kategori",
         orientation="h",
-        color="Rata-rata Biaya (Rp)",
-        color_continuous_scale="Oranges",
+        color_discrete_sequence=[BLUE],
         text=ben_cost["Rata-rata Biaya (Rp)"].apply(lambda x: f"Rp{x:,.0f}"),
     )
+    style_figure(fig3b)
     fig3b.update_layout(
         coloraxis_showscale=False,
         margin=dict(t=10, b=10),
@@ -175,7 +196,7 @@ with col_b:
         yaxis_title="",
         xaxis_title="Rata-rata Biaya per Porsi (Rp)",
     )
-    fig3b.update_traces(textposition="outside")
+    fig3b.update_traces(textposition="outside", textfont=dict(color=TEXT, size=11), cliponaxis=False)
     st.plotly_chart(fig3b, use_container_width=True)
 
 st.markdown("---")
@@ -192,9 +213,9 @@ fig4 = px.scatter(
     color="bgn_program_compliance_tier",
     color_discrete_map=tier_colors_map,
     category_orders={"bgn_program_compliance_tier": tier_order},
-    opacity=0.5,
+    opacity=0.65,
     size="estimated_protein_grams",
-    size_max=12,
+    size_max=16,
     labels={
         "total_meal_cost_idr": "Total Biaya per Porsi (Rp)",
         "estimated_calories_kcal": "Estimasi Kalori (kkal)",
@@ -203,6 +224,7 @@ fig4 = px.scatter(
     },
     hover_data=["province", "beneficiary_category"],
 )
+style_figure(fig4)
 fig4.update_layout(
     legend_title="Tier Kepatuhan",
     margin=dict(t=10, b=30),
@@ -224,21 +246,21 @@ with col_w1:
     waste_driver = viz_df["primary_food_waste_driver"].value_counts().reset_index()
     waste_driver.columns = ["Pemicu", "Jumlah"]
     fig5a = px.bar(
-        waste_driver,
+        waste_driver.sort_values("Jumlah", ascending=True),
         x="Jumlah",
         y="Pemicu",
         orientation="h",
-        color="Pemicu",
-        color_discrete_sequence=px.colors.qualitative.Pastel,
+        color_discrete_sequence=[BLUE],
         text="Jumlah",
     )
+    style_figure(fig5a)
     fig5a.update_layout(
         showlegend=False,
         margin=dict(t=10, b=10),
         height=350,
         yaxis_title="",
     )
-    fig5a.update_traces(textposition="outside")
+    fig5a.update_traces(textposition="outside", textfont=dict(color=TEXT), cliponaxis=False)
     st.plotly_chart(fig5a, use_container_width=True)
 
 with col_w2:
@@ -251,20 +273,22 @@ with col_w2:
     )
     waste_cluster.columns = ["Klaster", "Avg Waste (%)"]
     fig5b = px.bar(
-        waste_cluster,
-        x="Klaster",
-        y="Avg Waste (%)",
-        color="Avg Waste (%)",
-        color_continuous_scale="Reds",
+        waste_cluster.sort_values("Avg Waste (%)", ascending=True),
+        x="Avg Waste (%)",
+        y="Klaster",
+        orientation="h",
+        color_discrete_sequence=[BLUE],
         text=waste_cluster["Avg Waste (%)"].apply(lambda x: f"{x:.1f}%"),
     )
+    style_figure(fig5b)
     fig5b.update_layout(
-        coloraxis_showscale=False,
-        margin=dict(t=10, b=80),
+        showlegend=False,
+        margin=dict(l=10, r=45, t=20, b=20),
         height=350,
-        xaxis_tickangle=-25,
+        xaxis_title="Rata-rata sisa makanan (%)",
+        yaxis_title="",
     )
-    fig5b.update_traces(textposition="outside")
+    fig5b.update_traces(textposition="outside", textfont=dict(color=TEXT), cliponaxis=False)
     st.plotly_chart(fig5b, use_container_width=True)
 
 st.markdown("---")
@@ -283,10 +307,11 @@ with col_p1:
         protein_counts,
         names="Jenis Protein",
         values="Jumlah",
-        color_discrete_sequence=px.colors.qualitative.Bold,
+        color_discrete_sequence=BLUE_CATEGORIES,
     )
-    fig6a.update_traces(textposition="inside", textinfo="percent+label")
-    fig6a.update_layout(showlegend=False, margin=dict(t=10, b=10), height=400)
+    style_figure(fig6a)
+    fig6a.update_traces(textposition="inside", textinfo="percent", textfont=dict(color="white", size=12))
+    fig6a.update_layout(showlegend=True, legend_title_text="Jenis protein", margin=dict(l=10, r=10, t=20, b=20), height=420)
     st.plotly_chart(fig6a, use_container_width=True)
 
 with col_p2:
@@ -302,17 +327,17 @@ with col_p2:
         x="Avg Biaya Bahan (Rp)",
         y="Jenis Protein",
         orientation="h",
-        color="Avg Biaya Bahan (Rp)",
-        color_continuous_scale="Greens",
+        color_discrete_sequence=[BLUE],
         text=protein_cost["Avg Biaya Bahan (Rp)"].apply(lambda x: f"Rp{x:,.0f}"),
     )
+    style_figure(fig6b)
     fig6b.update_layout(
         coloraxis_showscale=False,
         margin=dict(t=10, b=10),
         height=400,
         yaxis_title="",
     )
-    fig6b.update_traces(textposition="outside")
+    fig6b.update_traces(textposition="outside", textfont=dict(color=TEXT, size=11), cliponaxis=False)
     st.plotly_chart(fig6b, use_container_width=True)
 
 st.markdown("---")
@@ -341,6 +366,7 @@ fig7 = px.scatter(
     size="count",
     color="delivery_transport_mode",
     size_max=50,
+    color_discrete_sequence=BLUE_CATEGORIES,
     labels={
         "avg_transit": "Rata-rata Waktu Transit (menit)",
         "avg_spoilage": "Rata-rata Indeks Risiko Pembusukan",
@@ -349,6 +375,7 @@ fig7 = px.scatter(
     },
     hover_data=["avg_distance"],
 )
+style_figure(fig7)
 fig7.update_layout(
     legend_title="Moda Transportasi",
     margin=dict(t=10, b=30),
@@ -379,13 +406,13 @@ heatmap_data = heatmap_data.loc[heatmap_data.index.isin(top20)]
 
 fig8 = px.imshow(
     heatmap_data,
-    color_continuous_scale="YlOrRd",
+    color_continuous_scale=BLUE_SCALE,
     aspect="auto",
     labels={"x": "Kategori Penerima", "y": "Provinsi", "color": "Avg Biaya (Rp)"},
-    text_auto=".0f",
 )
+style_figure(fig8)
 fig8.update_layout(
-    margin=dict(t=10, b=80),
+    margin=dict(l=20, r=20, t=20, b=80),
     height=600,
     xaxis_tickangle=-30,
 )
@@ -407,31 +434,35 @@ econ_cluster = (
     .reset_index()
 )
 
-fig9 = go.Figure()
-fig9.add_trace(go.Bar(
-    x=econ_cluster["regional_cluster"],
-    y=econ_cluster["avg_local_sourcing"],
-    name="Avg Serapan Petani Lokal (%)",
-    marker_color="#27ae60",
-    text=econ_cluster["avg_local_sourcing"].apply(lambda x: f"{x:.1f}%"),
-    textposition="outside",
-))
-fig9.add_trace(go.Bar(
-    x=econ_cluster["regional_cluster"],
-    y=econ_cluster["avg_econ_multiplier"] * 10,  # scale to comparable range
-    name="Avg Skor Multiplier (×10)",
-    marker_color="#2980b9",
-    text=econ_cluster["avg_econ_multiplier"].apply(lambda x: f"{x:.1f}"),
-    textposition="outside",
-))
-fig9.update_layout(
-    barmode="group",
-    margin=dict(t=10, b=80),
-    height=450,
-    xaxis_tickangle=-20,
-    legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="right", x=1),
-)
-st.plotly_chart(fig9, use_container_width=True)
+col_econ1, col_econ2 = st.columns(2)
+
+with col_econ1:
+    fig9a = px.bar(
+        econ_cluster.sort_values("avg_local_sourcing"),
+        x="avg_local_sourcing", y="regional_cluster", orientation="h",
+        color_discrete_sequence=[BLUE],
+        labels={"avg_local_sourcing": "Serapan petani lokal (%)", "regional_cluster": ""},
+        text=econ_cluster.sort_values("avg_local_sourcing")["avg_local_sourcing"].apply(lambda x: f"{x:.1f}%"),
+    )
+    style_figure(fig9a)
+    fig9a.update_layout(title="Serapan Petani Lokal", showlegend=False, height=430,
+                        margin=dict(l=10, r=45, t=55, b=20))
+    fig9a.update_traces(textposition="outside", textfont=dict(color=TEXT), cliponaxis=False)
+    st.plotly_chart(fig9a, use_container_width=True)
+
+with col_econ2:
+    fig9b = px.bar(
+        econ_cluster.sort_values("avg_econ_multiplier"),
+        x="avg_econ_multiplier", y="regional_cluster", orientation="h",
+        color_discrete_sequence=["#75AFCB"],
+        labels={"avg_econ_multiplier": "Skor multiplier", "regional_cluster": ""},
+        text=econ_cluster.sort_values("avg_econ_multiplier")["avg_econ_multiplier"].apply(lambda x: f"{x:.1f}"),
+    )
+    style_figure(fig9b)
+    fig9b.update_layout(title="Skor Multiplier Ekonomi Lokal", showlegend=False, height=430,
+                        margin=dict(l=10, r=45, t=55, b=20))
+    fig9b.update_traces(textposition="outside", textfont=dict(color=TEXT), cliponaxis=False)
+    st.plotly_chart(fig9b, use_container_width=True)
 
 # ── Correlation Heatmap ────────────────────────────────────────
 st.markdown("---")
@@ -460,5 +491,7 @@ fig10 = px.imshow(
     text_auto=".2f",
     aspect="auto",
 )
-fig10.update_layout(margin=dict(t=10, b=10), height=550)
+style_figure(fig10)
+fig10.update_layout(margin=dict(l=20, r=20, t=20, b=80), height=600)
+fig10.update_traces(textfont=dict(color=TEXT, size=10))
 st.plotly_chart(fig10, use_container_width=True)
