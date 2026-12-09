@@ -30,7 +30,7 @@ pemerataan distribusi, variasi biaya antarwilayah, serta karakteristik
 pelaksanaan Program Makan Bergizi Gratis (MBG).
 
 
-**Cakupan:** {13.000} catatan dari {38} provinsi  
+**Cakupan:** 13.000 catatan dari 38 provinsi  
 **Periode data:** 2026  
 **Sumber/status data:** Kaggle.com
 """)
