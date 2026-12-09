@@ -107,10 +107,10 @@ tier_labels = {
     "Non-Compliant-Intervention-Required": "🚨 Non-Compliant",
 }
 tier_colors = {
-    "🥇 Exemplary (Gold)": "#2ecc71",
-    "✅ Standard Compliant": "#3498db",
-    "⚠️ Marginal (At Risk)": "#f39c12",
-    "🚨 Non-Compliant": "#e74c3c",
+    "🥇 Exemplary (Gold)": "#BBD7EE",
+    "✅ Standard Compliant": "#7FB3D5",
+    "⚠️ Marginal (At Risk)": "#3D85B8",
+    "🚨 Non-Compliant": "#164A72", 
 }
 
 tier_counts = df["bgn_program_compliance_tier"].value_counts().reset_index()
