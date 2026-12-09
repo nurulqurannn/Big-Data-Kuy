@@ -24,7 +24,7 @@ jumlah_provinsi = df["province"].nunique()
 st.markdown(
     "**Analisis Data Distribusi Makanan Bergizi Gratis Indonesia 2026**  \n"
     "Dashboard ini menyajikan analisis ringkasan data distribusi MBG, mencakup
-sebaran provinsi, biaya, kandungan gizi, dan tingkat kepatuhan program
+sebaran provinsi, biaya, kandungan gizi, dan tingkat kepatuhan program"
 
 **Cakupan:** {jumlah_data:,} catatan dari {jumlah_provinsi} provinsi  
 **Periode data:** 2026  
