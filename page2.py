@@ -115,7 +115,7 @@ st.markdown(
 
 # --- Helper function: run OLS regression and display results ---
 def run_regression(title, description, hypothesis, y_col, y_label, x_cols, x_labels, data, color_col=None):
-    """Run OLS regression, display summary table, coefficients, and scatter plot."""
+    """Run OLS regression with sklearn, display summary and CV-RMSE."""
 
     st.subheader(title)
     st.markdown(f"**Deskripsi:** {description}")
@@ -139,9 +139,11 @@ def run_regression(title, description, hypothesis, y_col, y_label, x_cols, x_lab
     r2 = r2_score(y, y_pred)
     adj_r2 = 1 - (1 - r2) * (len(y) - 1) / (len(y) - len(x_cols) - 1)
     rmse = np.sqrt(mean_squared_error(y, y_pred))
+    mean_y = np.mean(y)
+    cv_rmse = (rmse / mean_y) * 100 if mean_y != 0 else 0
 
     # --- Model summary metrics ---
-    met1, met2, met3, met4 = st.columns(4)
+    met1, met2, met3, met4, met5 = st.columns(5)
     with met1:
         st.metric("R²", f"{r2:.4f}")
     with met2:
@@ -149,7 +151,19 @@ def run_regression(title, description, hypothesis, y_col, y_label, x_cols, x_lab
     with met3:
         st.metric("RMSE", f"{rmse:,.2f}")
     with met4:
+        if cv_rmse < 10:
+            cv_label = "CV-RMSE ✅"
+        elif cv_rmse < 20:
+            cv_label = "CV-RMSE 👍"
+        elif cv_rmse < 30:
+            cv_label = "CV-RMSE ⚠️"
+        else:
+            cv_label = "CV-RMSE ❌"
+        st.metric(cv_label, f"{cv_rmse:.2f}%")
+    with met5:
         st.metric("N Observasi", f"{len(y):,}")
+
+    st.caption("CV-RMSE: < 10% sangat baik | 10–20% baik | 20–30% moderat | > 30% lemah")
 
     # --- Coefficients table ---
     coef_df = pd.DataFrame({
