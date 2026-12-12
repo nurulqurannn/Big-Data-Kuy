@@ -3,6 +3,7 @@ Big-Data-Kuy — Dashboard Analisis Program Makan Bergizi Gratis (MBG) Indonesia
 Kelompok 007 • Matakuliah Big Data Analisis
 """
 
+import os
 import streamlit as st
 
 st.set_page_config(
@@ -11,7 +12,22 @@ st.set_page_config(
     layout="wide",
 )
 
-# ── Global Custom CSS: Sidebar Navy Resmi & Aksen Emas/Merah-Putih ──
+# ── Deteksi Otomatis File Logo Universitas Trisakti ─────────────
+LOGO_CANDIDATES = [
+    "logo_trisakti.png",
+    "logo_trisakti.jpg",
+    "logo_trisakti.jpeg",
+    "trisakti.png",
+    "trisakti.jpg",
+    "logo.png",
+    "logo.jpg",
+]
+logo_path = next((f for f in LOGO_CANDIDATES if os.path.exists(f)), None)
+
+if logo_path:
+    st.logo(logo_path, size="large")
+
+# ── Global Custom CSS: Sidebar Navy, Logo Sejajar Kiri & Garuda ──
 st.markdown(
     """
     <style>
@@ -20,9 +36,9 @@ st.markdown(
         background-color: #f4f7fb;
     }
 
-    /* Sidebar Navy Gelap seperti ilustrasi */
+    /* Sidebar Navy Gelap */
     [data-testid="stSidebar"] {
-        background: linear-gradient(180deg, #0b2447 0%, #102e5a 82%, #b71c1c 96%, #ffffff 100%);
+        background: linear-gradient(180deg, #0b2447 0%, #102e5a 84%, #b71c1c 96%, #ffffff 100%);
         border-right: 1px solid #1d3e6e;
     }
 
@@ -31,7 +47,29 @@ st.markdown(
         color: #f8fafc !important;
     }
 
+    /* Area Logo Trisakti di Puncak Sidebar — Sejajar Kiri dengan Menu Beranda */
+    [data-testid="stSidebarHeader"] {
+        padding: 1rem 1rem 0.4rem 1.25rem !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+    }
+    [data-testid="stSidebarHeader"] img {
+        height: 68px !important;
+        width: auto !important;
+        margin-left: 0 !important;
+        margin-right: auto !important;
+        background-color: #ffffff;
+        padding: 6px 10px;
+        border-radius: 12px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+    }
+
     /* Item navigasi sidebar aktif & hover */
+    [data-testid="stSidebarNav"] {
+        padding-top: 0.4rem !important;
+        border-top: 1px solid rgba(255, 255, 255, 0.16);
+        margin-top: 0.4rem !important;
+    }
     [data-testid="stSidebarNav"] a {
         border-radius: 10px;
         margin: 3px 10px;
@@ -47,12 +85,12 @@ st.markdown(
         font-weight: 700 !important;
     }
 
-    /* Header Identitas di Atas Sidebar */
-    .sidebar-brand-top {
+    /* Emblem Garuda & Identitas Program */
+    .sidebar-garuda-box {
         text-align: center;
-        padding: 0.4rem 0.6rem 0.9rem 0.6rem;
+        padding: 0.5rem 0.4rem 0.75rem 0.4rem;
         border-bottom: 1px solid rgba(255, 255, 255, 0.18);
-        margin-bottom: 0.6rem;
+        margin-bottom: 0.65rem;
     }
     .sidebar-emblem {
         display: inline-flex;
@@ -68,7 +106,7 @@ st.markdown(
         margin-bottom: 0.45rem;
     }
     .sidebar-brand-title {
-        font-size: 1.05rem;
+        font-size: 1.02rem;
         font-weight: 800;
         line-height: 1.25;
         color: #ffffff !important;
@@ -87,7 +125,7 @@ st.markdown(
         border: 1px solid rgba(255, 255, 255, 0.18);
         border-radius: 10px;
         padding: 0.75rem 0.85rem;
-        margin-top: 0.8rem;
+        margin-top: 0.5rem;
         font-size: 0.78rem;
     }
     .sidebar-slogan {
@@ -104,20 +142,6 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# --- Header Branding di Atas Menu Sidebar ---
-with st.sidebar:
-     st.image("logo_trisakti.png", width=80)
-     st.markdown(
-        """
-        <div class="sidebar-brand-top">
-            <div class="sidebar-emblem">🦅</div>
-            <div class="sidebar-brand-title">Program<br>Makan Bergizi Gratis</div>
-            <div class="sidebar-brand-sub">Bersama untuk Generasi Sehat Indonesia</div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
-
 pages = [
     st.Page("page1.py", title="Beranda",       icon="🏠"),
     st.Page("page2.py", title="Data Explorer", icon="🔍"),
@@ -127,17 +151,22 @@ pages = [
 
 pg = st.navigation(pages, position="sidebar", expanded=True)
 
-# --- Footer Branding di Bawah Menu Sidebar ---
+# --- Branding Garuda & Info Kelompok di Bawah Menu Navigasi ---
 with st.sidebar:
     st.markdown(
         """
+        <div class="sidebar-garuda-box">
+            <div class="sidebar-emblem">🦅</div>
+            <div class="sidebar-brand-title">Program<br>Makan Bergizi Gratis</div>
+            <div class="sidebar-brand-sub">Bersama untuk Generasi Sehat Indonesia</div>
+        </div>
         <div class="sidebar-footer-card">
             <div style="font-weight: 700; color: #fde68a !important; margin-bottom: 4px;">
                 📁 Dashboard MBG 2026
             </div>
             <div style="color: #e2e8f0 !important; line-height: 1.35;">
                 Analisis Gizi, Biaya &amp; Distribusi Nasional<br>
-                <strong>Kelompok 001:</strong> Danang · Nurul · Diyah
+                <strong>Kelompok 007:</strong> Danang · Nurul · Diyah
             </div>
         </div>
         <div class="sidebar-slogan">
