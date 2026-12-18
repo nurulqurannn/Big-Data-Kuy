@@ -1,5 +1,5 @@
 # Big-Data-Kuy
-Tugas Kelompok 1, Mata Kuliah Praktikum Big Data (ELA6105)
+Dashboard interaktif analisis data Program Makan Bergizi Gratis (MBG) Indonesia 2026: peta provinsi, regresi, temuan, dan simulasi. Tugas Praktikum Big Data (ELA6105), Universitas Trisakti.
 
 ## Anggota Kelompok
 1. Nurul Qur'an
