@@ -1,5 +1,5 @@
 # Big-Data-Kuy
-Dashboard interaktif analisis data Program Makan Bergizi Gratis (MBG) Indonesia 2026: peta provinsi, regresi, temuan, dan simulasi. Tugas Praktikum Big Data (ELA6105), Universitas Trisakti.
+Tugas Kelompok 1, Mata Kuliah Praktikum Analisa Big Data Ekonomika (ELA6105)
 
 ## Anggota Kelompok
 1. Nurul Qur'an
@@ -11,6 +11,9 @@ Aplikasi streamlit kelompok dapat diakses pada [disini](https://big-data-kuy.str
 
 ## Link Repository Kelompok
 Dapat diakses [disini](https://github.com/nurulqurannn/big-data-kuy)
+
+## Sumber Data
+[Indonesia Free Nutritious Meal MBG 2026](https://www.kaggle.com/datasets/luthfimuthathohirin/indonesia-makan-bergizi-gratis-mbg-telemetry) oleh Luthfi Muthathohirin, Kaggle, lisensi CC0 1.0.
 
 ## Atribusi
 Batas provinsi pada peta: [denyherianto/indonesia-geojson-topojson-maps-with-38-provinces](https://github.com/denyherianto/indonesia-geojson-topojson-maps-with-38-provinces), lisensi [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Perubahan: dua nama provinsi disesuaikan dan arah poligon dibalik.

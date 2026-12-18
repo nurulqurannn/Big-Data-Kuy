@@ -42,15 +42,12 @@ pelaksanaan Program Makan Bergizi Gratis (MBG).
 
 **Cakupan:** 13.000 catatan dari 38 provinsi  
 **Periode data:** 2026  
-**Sumber/status data:** Kaggle.com
+**Sumber data:** [Indonesia Free Nutritious Meal MBG 2026](https://www.kaggle.com/datasets/luthfimuthathohirin/indonesia-makan-bergizi-gratis-mbg-telemetry), Luthfi Muthathohirin, Kaggle (CC0)
 """)
 
-st.info(
-    "**Catatan data:** beberapa ciri dataset ini (kolom penjelasan otomatis, skor keyakinan, "
-    "dan tier yang mengikuti ambang batas yang sangat teratur) mengindikasikan data sintetis. "
-    "Hasil di dashboard ini menggambarkan pola dalam dataset, bukan kondisi resmi "
-    "pelaksanaan MBG di lapangan.",
-    icon="ℹ️",
+st.caption(
+    "Dataset ini disusun secara independen. Sebagian indikatornya, termasuk tier kepatuhan, merupakan "
+    "hasil estimasi dan pemodelan penyusun dataset, bukan angka resmi Badan Gizi Nasional."
 )
 
 st.markdown("---")

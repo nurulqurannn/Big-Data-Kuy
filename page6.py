@@ -45,8 +45,7 @@ def bar(data, x, y, highlight, suffix="%", height=280):
 st.title("💡 Temuan & Rekomendasi")
 st.markdown("Ringkasan pola terpenting dari 13.000 catatan dan tindak lanjut yang bisa dipertimbangkan. "
             "Semua angka dihitung langsung dari dataset.")
-st.info("Temuan ini menggambarkan pola dalam dataset, yang terindikasi sintetis. "
-        "Verifikasi dengan data resmi sebelum dipakai untuk kesimpulan tentang MBG di lapangan.", icon="ℹ️")
+st.caption("Berdasarkan dataset Kaggle, bukan angka resmi Badan Gizi Nasional. Penjelasan sumber ada di Beranda.")
 
 # ── Temuan 1: klaster ─────────────────────────────────────────
 cl = df.groupby("regional_cluster")["non_compliant"].mean().sort_values().reset_index()

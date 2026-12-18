@@ -108,251 +108,150 @@ st.markdown("---")
 # ══════════════════════════════════════════════════════════════════
 # ── ANALISIS REGRESI ─────────────────────────────────────────────
 # ══════════════════════════════════════════════════════════════════
-st.header("📈 Analisis Regresi Linear Berganda")
-st.markdown(
-    "Analisis regresi untuk mengidentifikasi faktor-faktor yang berasosiasi "
-    "dengan variabel kunci dalam program MBG. Data yang digunakan sesuai filter di atas."
-)
+st.header("📈 Apa yang Berhubungan dengan Apa?")
+st.markdown("Pilih topik di bawah untuk melihat jawabannya. Hasil mengikuti filter di sidebar.")
 
-# --- Opsi variabel kontrol ---
-use_controls = st.checkbox(
-    "Tambahkan variabel kontrol: kategori penerima & klaster wilayah (dummy)",
-    value=True,
-    help="Mengontrol perbedaan rata-rata antar kategori penerima dan antar klaster wilayah.",
-)
+# ── Analisis hubungan antarvariabel (untuk pembaca umum) ─────────
+def angka(x, d=2):
+    """Format angka gaya Indonesia: 1.234,56"""
+    return f"{x:,.{d}f}".replace(",", "_").replace(".", ",").replace("_", ".")
 
 
-# --- Helper function: regresi OLS (statsmodels) + uji diagnostik ---
-def run_regression(title, description, hypothesis, y_col, y_label, x_cols, x_labels, data, note=None):
-    """OLS dengan standard error robust (HC3), VIF, dan uji Breusch-Pagan."""
+def run_regression(question, intro, y_col, y_name, y_unit, factors, data, dec=2, closing=None):
+    """
+    OLS dengan standard error robust (HC3) serta kontrol kategori penerima & klaster.
+    factors: daftar (kolom, nama, kelipatan, teks kelipatan, arah dugaan: +1, -1, atau 0 jika tidak diduga)
+    """
+    st.subheader(question)
+    st.markdown(intro)
 
-    st.subheader(title)
-    st.markdown(f"**Deskripsi:** {description}")
-    st.markdown(f"**Hipotesis:** _{hypothesis}_")
-    if note:
-        st.warning(note, icon="⚠️")
+    x_cols = [f[0] for f in factors]
+    reg = data[x_cols + [y_col, "beneficiary_category", "regional_cluster"]].dropna()
+    dummies = pd.get_dummies(reg[["beneficiary_category", "regional_cluster"]], drop_first=True, dtype=float)
+    X = pd.concat([reg[x_cols].astype(float), dummies], axis=1)
+    X = X.loc[:, X.nunique() > 1]  # buang kolom yang nilainya sama semua setelah difilter
+    y = reg[y_col].astype(float)
 
-    control_cols = ["beneficiary_category", "regional_cluster"] if use_controls else []
-    reg_data = data[x_cols + [y_col] + control_cols].dropna()
-
-    X = reg_data[x_cols].astype(float)
-    if control_cols:
-        dummies = pd.get_dummies(reg_data[control_cols], drop_first=True, dtype=float)
-        X = pd.concat([X, dummies], axis=1)
-    # Buang kolom yang nilainya sama semua (bisa terjadi setelah difilter)
-    X = X.loc[:, X.nunique() > 1]
-    y = reg_data[y_col].astype(float)
-
-    if len(reg_data) < max(30, 5 * (X.shape[1] + 1)):
-        st.warning("Data terlalu sedikit untuk regresi. Coba longgarkan filter.")
-        return
-    Z = (X - X.mean()) / X.std()
-    if y.nunique() < 2 or np.linalg.matrix_rank(Z.values) < X.shape[1]:
-        st.warning("Model tidak bisa diestimasi pada data terfilter ini (kolinearitas sempurna).")
+    too_small = len(reg) < max(30, 5 * (X.shape[1] + 1)) or y.nunique() < 2
+    if too_small or np.linalg.matrix_rank(((X - X.mean()) / X.std()).values) < X.shape[1]:
+        st.info("Data pada filter ini terlalu sedikit untuk dianalisis. Coba longgarkan filter di sidebar.")
         return
 
     X_const = sm.add_constant(X)
     ols = sm.OLS(y, X_const).fit()
-    model = ols.get_robustcov_results(cov_type="HC3")
+    rob = ols.get_robustcov_results(cov_type="HC3")
     names = list(X_const.columns)
-    params = pd.Series(model.params, index=names)
-    pvals = pd.Series(model.pvalues, index=names)
-    ci = pd.DataFrame(model.conf_int(), index=names)
-    vif = {c: variance_inflation_factor(X_const.values, i)
-           for i, c in enumerate(names) if c != "const"}
-    bp_p = het_breuschpagan(ols.resid, X_const)[1]
+    params, pvals = pd.Series(rob.params, index=names), pd.Series(rob.pvalues, index=names)
+    ci = pd.DataFrame(rob.conf_int(), index=names)
+    used = [f for f in factors if f[0] in X.columns]
 
-    y_pred = ols.fittedvalues
-    rmse = np.sqrt(np.mean((y - y_pred) ** 2))
-    cv_rmse = rmse / y.mean() * 100 if y.mean() != 0 else 0
-
-    # --- Ringkasan model ---
-    met1, met2, met3, met4, met5 = st.columns(5)
-    met1.metric("R²", f"{ols.rsquared:.4f}")
-    met2.metric("Adjusted R²", f"{ols.rsquared_adj:.4f}")
-    met3.metric("RMSE", f"{rmse:,.2f}")
-    met4.metric("CV-RMSE", f"{cv_rmse:.2f}%")
-    met5.metric("N Observasi", f"{len(y):,}")
-
-    # --- Tabel koefisien ---
-    label_map = dict(zip(x_cols, x_labels))
-    main = [c for c in x_cols if c in X.columns]
-    shown = ["const"] + main
-
-    def stars(p):
-        return "***" if p < 0.01 else "**" if p < 0.05 else "*" if p < 0.10 else ""
-
-    coef_df = pd.DataFrame({
-        "Variabel": ["(Intercept)"] + [label_map[c] for c in main],
-        "Koefisien": [f"{params[c]:.4f}{stars(pvals[c])}" for c in shown],
-        "p-value": ["< 0,001" if pvals[c] < 0.001 else f"{pvals[c]:.3f}".replace(".", ",") for c in shown],
-        "CI 95% bawah": [f"{ci.loc[c, 0]:.4f}" for c in shown],
-        "CI 95% atas": [f"{ci.loc[c, 1]:.4f}" for c in shown],
-        "VIF": ["–"] + [f"{vif[c]:.1f}" for c in main],
-    })
-    st.markdown("**Koefisien Regresi:**")
-    st.dataframe(coef_df, width="stretch", hide_index=True)
-    st.caption(
-        "*** p < 0,01; ** p < 0,05; * p < 0,10. Standard error robust (HC3)."
-        + (" Dummy kategori penerima & klaster wilayah ikut dimasukkan tetapi tidak ditampilkan."
-           if control_cols else "")
-    )
-
-    # --- Uji diagnostik ---
-    st.markdown("**Uji Diagnostik:**")
-    high_vif = [label_map[c] for c in main if vif[c] > 10]
-    if high_vif:
-        st.markdown(f"- **Multikolinearitas:** VIF > 10 pada {', '.join(high_vif)}. "
-                    "Koefisiennya tidak stabil, jadi jangan ditafsirkan sendiri-sendiri.")
+    # --- Kesimpulan ---
+    tested = [f for f in used if f[4] != 0]
+    agree = [f for f in tested if pvals[f[0]] < 0.05 and np.sign(params[f[0]]) == f[4]]
+    if tested and len(agree) == len(tested):
+        verdict = "Data mendukung dugaan ini."
+    elif agree:
+        verdict = "Data mendukung sebagian dugaan ini."
     else:
-        st.markdown("- **Multikolinearitas:** semua VIF variabel utama ≤ 10.")
-    bp_text = "< 0,001" if bp_p < 0.001 else f"= {bp_p:.3f}".replace(".", ",")
-    if bp_p < 0.05:
-        st.markdown(f"- **Breusch-Pagan:** p {bp_text}, ada heteroskedastisitas. "
-                    "Karena itu p-value dan CI memakai standard error robust.")
-    else:
-        st.markdown(f"- **Breusch-Pagan:** p {bp_text}, tidak terdeteksi heteroskedastisitas.")
-
-    # --- Interpretasi ---
-    st.markdown("**Interpretasi Singkat:**")
-    for c in main:
-        if pvals[c] < 0.05:
-            arah = "lebih tinggi" if params[c] > 0 else "lebih rendah"
-            st.markdown(f"- **{label_map[c]}**: kenaikan 1 satuan berasosiasi dengan {y_label} "
-                        f"yang {arah} **{abs(params[c]):.4f}**, dengan variabel lain tetap.")
+        verdict = "Data tidak mendukung dugaan ini."
+    lines = []
+    for col, name, step, step_text, _ in used:
+        eff = params[col] * step
+        if pvals[col] < 0.05:
+            arah = "lebih tinggi" if eff > 0 else "lebih rendah"
+            besar = f"Rp{angka(abs(eff), 0)}" if y_unit == "Rp" else f"{angka(abs(eff), dec)} {y_unit}"
+            lines.append(f"- **{name}:** setiap tambahan {step_text}, {y_name} rata-rata {arah} **{besar}**.")
         else:
-            st.markdown(f"- **{label_map[c]}**: tidak signifikan pada taraf 5%.")
+            lines.append(f"- **{name}:** tidak terlihat hubungan yang jelas dengan {y_name}.")
+    st.success(f"**Kesimpulan: {verdict}**\n\n" + "\n".join(lines) + (f"\n\n{closing}" if closing else ""))
     st.caption(
-        f"Model menjelaskan {ols.rsquared * 100:.1f}% variasi {y_label}. Dengan sampel besar, "
-        "pengaruh yang sangat kecil pun bisa signifikan, jadi lihat juga besar koefisiennya. "
-        "Asosiasi tidak berarti sebab-akibat."
+        f"Dihitung dari {angka(len(y), 0)} catatan, dengan membandingkan titik yang kategori penerima dan "
+        f"klaster wilayahnya sama. Faktor di atas, ditambah kategori penerima dan klaster, menjelaskan {angka(ols.rsquared * 100, 0)}% "
+        f"perbedaan {y_name}; sisanya dipengaruhi hal lain."
     )
 
-    # --- Scatter: Actual vs Predicted ---
-    fig = go.Figure()
-    fig.add_trace(go.Scattergl(
-        x=y, y=y_pred, mode="markers",
-        marker=dict(size=4, opacity=0.4, color="#286B96"), name="Data",
-    ))
-    lo, hi = min(y.min(), y_pred.min()), max(y.max(), y_pred.max())
-    fig.add_trace(go.Scatter(
-        x=[lo, hi], y=[lo, hi], mode="lines",
-        line=dict(color="#B94A48", dash="dash", width=2), name="Prediksi sempurna",
-    ))
-    fig.update_layout(
-        title=f"Aktual vs Prediksi: {y_label}",
-        xaxis_title=f"{y_label} aktual", yaxis_title=f"{y_label} prediksi", height=400,
-    )
-    st.plotly_chart(fig, width="stretch")
-    st.markdown("---")
+    # --- Detail statistik (untuk yang ingin memeriksa) ---
+    with st.expander("Lihat detail statistik"):
+        vif = {c: variance_inflation_factor(X_const.values, i) for i, c in enumerate(names) if c != "const"}
+        bp_p = het_breuschpagan(ols.resid, X_const)[1]
+        p_text = lambda p: "< 0,001" if p < 0.001 else angka(p, 3)
+        shown = ["const"] + [f[0] for f in used]
+        st.dataframe(
+            pd.DataFrame({
+                "Variabel": ["Konstanta"] + [f[1] for f in used],
+                "Koefisien (per 1 satuan)": [angka(params[c], 4) for c in shown],
+                "p-value": [p_text(pvals[c]) for c in shown],
+                "CI 95%": [f"{angka(ci.loc[c, 0], 4)} s.d. {angka(ci.loc[c, 1], 4)}" for c in shown],
+                "VIF": ["–"] + [angka(vif[f[0]], 1) for f in used],
+            }),
+            width="stretch", hide_index=True,
+        )
+        st.markdown(
+            f"- **Metode:** regresi linear berganda (OLS), standard error robust HC3, "
+            f"dengan dummy kategori penerima dan klaster wilayah.\n"
+            f"- **R²:** {angka(ols.rsquared, 3)}; **Adjusted R²:** {angka(ols.rsquared_adj, 3)}; "
+            f"**RMSE:** {angka(np.sqrt(np.mean(ols.resid ** 2)), 2)}\n"
+            f"- **Uji Breusch-Pagan:** p {'' if bp_p < 0.001 else '= '}{p_text(bp_p)}"
+        )
+        fitted = ols.fittedvalues
+        fig = go.Figure(go.Scattergl(x=y, y=fitted, mode="markers", name="Catatan",
+                                     marker=dict(size=4, opacity=0.4, color="#286B96")))
+        lo, hi = min(y.min(), fitted.min()), max(y.max(), fitted.max())
+        fig.add_trace(go.Scatter(x=[lo, hi], y=[lo, hi], mode="lines", name="Prediksi sempurna",
+                                 line=dict(color="#B94A48", dash="dash", width=2)))
+        fig.update_layout(title="Nilai sebenarnya vs prediksi model", height=380,
+                          xaxis_title="Nilai sebenarnya", yaxis_title="Prediksi model")
+        st.plotly_chart(fig, width="stretch")
 
 
-# ── Pilih model regresi ──────────────────────────────────────────
-tab1, tab2, tab3, tab4 = st.tabs([
-    "🍽️ Model 1: Food Waste",
-    "🎒 Model 2: Kehadiran Siswa",
-    "⚠️ Model 3: Risiko Pembusukan",
-    "💰 Model 4: Biaya Efektif",
-])
+tab1, tab2, tab3, tab4 = st.tabs(["🍽️ Sisa Makanan", "🎒 Kehadiran Siswa", "⚠️ Risiko Pembusukan", "💰 Biaya per Porsi"])
 
-# ── MODEL 1: Food Waste ─────────────────────────────────────────
 with tab1:
     run_regression(
-        title="Model 1: Faktor-Faktor yang Mempengaruhi Sisa Makanan (Food Waste)",
-        description="Menganalisis pengaruh jarak pengiriman, waktu transit, suhu tiba makanan, "
-                    "dan kapasitas dapur terhadap persentase sisa makanan.",
-        hypothesis="Semakin jauh jarak & lama waktu pengiriman → suhu makanan turun → sisa makanan meningkat",
-        y_col="plate_waste_percentage",
-        y_label="Plate Waste (%)",
-        x_cols=[
-            "delivery_distance_km",
-            "transit_time_minutes",
-            "food_arrival_temperature_celsius",
-            "kitchen_daily_capacity_portions",
-        ],
-        x_labels=[
-            "Jarak Pengiriman (km)",
-            "Waktu Transit (menit)",
-            "Suhu Tiba Makanan (°C)",
-            "Kapasitas Dapur (porsi/hari)",
+        question="Apakah pengiriman yang lama membuat makanan lebih banyak tersisa?",
+        intro="**Dugaan:** makin lama makanan di perjalanan, makin dingin saat tiba, sehingga makin banyak yang tidak dihabiskan.",
+        y_col="plate_waste_percentage", y_name="sisa makanan", y_unit="poin persentase",
+        factors=[
+            ("transit_time_minutes", "Waktu transit", 10, "10 menit", 1),
+            ("kitchen_daily_capacity_portions", "Kapasitas dapur", 1000, "1.000 porsi per hari", 0),
         ],
         data=filtered,
     )
 
-# ── MODEL 2: Kehadiran Siswa ─────────────────────────────────────
 with tab2:
     run_regression(
-        title="Model 2: Faktor-Faktor yang Mempengaruhi Kehadiran Siswa",
-        description="Menganalisis pengaruh kualitas gizi (kalori, protein), sisa makanan, "
-                    "dan biaya porsi terhadap tingkat kehadiran siswa.",
-        hypothesis="Kualitas gizi yang lebih baik (kalori & protein tinggi) → kehadiran siswa meningkat",
-        y_col="student_attendance_rate_pct",
-        y_label="Kehadiran Siswa (%)",
-        x_cols=[
-            "estimated_calories_kcal",
-            "estimated_protein_grams",
-            "plate_waste_percentage",
-            "total_meal_cost_idr",
-        ],
-        x_labels=[
-            "Kalori per Porsi (kkal)",
-            "Protein per Porsi (gram)",
-            "Sisa Makanan (%)",
-            "Total Biaya per Porsi (Rp)",
+        question="Apakah gizi yang lebih baik diikuti kehadiran siswa yang lebih tinggi?",
+        intro="**Dugaan:** menu dengan protein lebih tinggi membuat siswa lebih rajin hadir.",
+        y_col="student_attendance_rate_pct", y_name="kehadiran siswa", y_unit="poin persentase",
+        factors=[
+            ("estimated_protein_grams", "Protein", 10, "10 gram per porsi", 1),
+            ("plate_waste_percentage", "Sisa makanan", 10, "10 poin persentase", 0),
+            ("total_meal_cost_idr", "Biaya per porsi", 1000, "Rp1.000", 0),
         ],
         data=filtered,
     )
 
-# ── MODEL 3: Risiko Pembusukan ───────────────────────────────────
 with tab3:
     run_regression(
-        title="Model 3: Faktor-Faktor yang Mempengaruhi Risiko Pembusukan",
-        description="Menganalisis pengaruh jarak, laju pendinginan, waktu transit, "
-                    "dan suhu tiba terhadap indeks risiko pembusukan makanan.",
-        hypothesis="Logistik yang buruk (jarak jauh, pendinginan cepat, transit lama) → risiko pembusukan naik",
-        y_col="spoilage_risk_index",
-        y_label="Spoilage Risk Index",
-        note="Laju pendinginan di dataset ini dihitung dari suhu tiba dan waktu transit "
-             "(± (75 − suhu tiba) ÷ waktu transit), jadi variabel X saling terkait. "
-             "Baca koefisien masing-masing variabel dengan hati-hati.",
-        x_cols=[
-            "delivery_distance_km",
-            "transit_cooling_rate_c_per_min",
-            "transit_time_minutes",
-            "food_arrival_temperature_celsius",
-        ],
-        x_labels=[
-            "Jarak Pengiriman (km)",
-            "Laju Pendinginan (°C/menit)",
-            "Waktu Transit (menit)",
-            "Suhu Tiba Makanan (°C)",
+        question="Apakah pengiriman yang lama menaikkan risiko makanan basi?",
+        intro="**Dugaan:** makin lama makanan di perjalanan, makin tinggi risiko pembusukannya (indeks 0–10).",
+        y_col="spoilage_risk_index", y_name="indeks risiko pembusukan", y_unit="poin",
+        factors=[
+            ("transit_time_minutes", "Waktu transit", 10, "10 menit", 1),
+            ("kitchen_daily_capacity_portions", "Kapasitas dapur", 1000, "1.000 porsi per hari", 0),
         ],
         data=filtered,
     )
 
-# ── MODEL 4: Biaya Efektif ───────────────────────────────────────
 with tab4:
     run_regression(
-        title="Model 4: Faktor-Faktor yang Mempengaruhi Biaya Efektif",
-        description="Menganalisis pengaruh biaya bahan baku, jarak pengiriman, persentase waste, "
-                    "dan serapan petani lokal terhadap biaya efektif setelah waste.",
-        hypothesis="Waste tinggi + jarak jauh + biaya bahan tinggi → biaya efektif per porsi membengkak",
-        y_col="waste_adjusted_effective_cost_idr",
-        y_label="Biaya Efektif (Rp)",
-        note="Di dataset ini, biaya efektif dihitung dengan rumus: total biaya ÷ (1 − % sisa makanan). "
-             "Karena % sisa makanan ada di rumus Y sekaligus menjadi variabel X, R² yang tinggi "
-             "adalah akibat rumus, bukan temuan empiris.",
-        x_cols=[
-            "raw_ingredient_cost_per_portion_idr",
-            "delivery_distance_km",
-            "plate_waste_percentage",
-            "local_farmer_sourcing_pct",
-        ],
-        x_labels=[
-            "Biaya Bahan Baku (Rp)",
-            "Jarak Pengiriman (km)",
-            "Sisa Makanan (%)",
-            "Serapan Petani Lokal (%)",
+        question="Apa yang membuat biaya per porsi lebih mahal?",
+        intro="**Dugaan:** biaya naik jika bahan baku lebih mahal dan sekolah lebih jauh dari dapur.",
+        y_col="total_meal_cost_idr", y_name="biaya per porsi", y_unit="Rp",
+        factors=[
+            ("raw_ingredient_cost_per_portion_idr", "Harga bahan baku", 1000, "Rp1.000", 1),
+            ("delivery_distance_km", "Jarak pengiriman", 10, "10 km", 1),
+            ("local_farmer_sourcing_pct", "Serapan petani lokal", 10, "10 poin persentase", 0),
         ],
         data=filtered,
     )

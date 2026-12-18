@@ -1,6 +1,6 @@
 """
 Big-Data-Kuy — Dashboard Analisis Program Makan Bergizi Gratis (MBG) Indonesia 2026
-Kelompok 007 • Matakuliah Big Data Analisis
+Kelompok 1 • Mata Kuliah Praktikum Analisa Big Data Ekonomika
 """
 
 import os
@@ -168,7 +168,7 @@ with st.sidebar:
             </div>
             <div style="color: #e2e8f0 !important; line-height: 1.35;">
                 Analisis Gizi, Biaya &amp; Distribusi Nasional<br>
-                <strong>Kelompok 007:</strong> Danang · Nurul · Diyah
+                <strong>Kelompok 1:</strong> Danang · Nurul · Diyah
             </div>
         </div>
         <div class="sidebar-slogan">

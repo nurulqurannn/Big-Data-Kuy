@@ -195,11 +195,11 @@ st.markdown(
         <div class="hero-flex">
             <div class="hero-icon-circle">🍴</div>
             <div>
-                <div class="hero-title">Profil Tim — Kelompok 001<br>Program Makan Bergizi Gratis (MBG) 2026</div>
+                <div class="hero-title">Profil Tim — Kelompok 1<br>Program Makan Bergizi Gratis (MBG) 2026</div>
                 <div class="hero-subtitle">Tim Pengembang Dashboard Analisis Distribusi Makanan Bergizi Gratis Nasional Indonesia 2026</div>
                 <div class="hero-desc">
                     Menyajikan analisis komprehensif terhadap 13.000 titik distribusi di 38 provinsi seluruh Indonesia,
-                    disusun untuk memenuhi tugas Praktikum Big Data Analisis (ELA6105).
+                    disusun untuk memenuhi tugas Praktikum Analisa Big Data Ekonomika (ELA6105).
                 </div>
                 <div class="hero-accent-line"></div>
             </div>
@@ -288,7 +288,7 @@ st.markdown(
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:1rem;">
             <div>
                 <div class="campaign-title">Program Makan Bergizi Gratis 2026</div>
-                <div class="campaign-pill">Mencetak Generasi Emas Indonesia • Kelompok 001</div>
+                <div class="campaign-pill">Mencetak Generasi Emas Indonesia • Kelompok 1</div>
             </div>
             <div style="font-size:2.3rem; letter-spacing:6px;">
                 🧒🍱👧🍱👦🗺️
@@ -299,8 +299,8 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# ── 4. Kartu Anggota Kelompok 001 ──────────────────────────────
-st.subheader("👨‍💻 Anggota Pengembang — Kelompok 001")
+# ── 4. Kartu Anggota Kelompok 1 ──────────────────────────────
+st.subheader("👨‍💻 Anggota Pengembang — Kelompok 1")
 
 c1, c2, c3 = st.columns(3, gap="medium")
 
@@ -382,8 +382,8 @@ with info_left:
         """
 | Item | Detail |
 | :--- | :--- |
-| **Mata Kuliah** | Big Data Analisis (ELA6105) |
-| **Kelompok / Semester** | Kelompok 001 — Ganjil 2026/2027 |
+| **Mata Kuliah** | Praktikum Analisa Big Data Ekonomika (ELA6105) |
+| **Kelompok / Semester** | Kelompok 1 — Ganjil 2026/2027 |
 | **Dataset** | Distribusi Program Makan Bergizi Gratis (MBG) Indonesia 2026 |
 | **Cakupan Data** | 13.000 titik distribusi di 38 provinsi |
 | **Repository GitHub** | [github.com/nurulqurannn/Big-Data-Kuy](https://github.com/nurulqurannn/Big-Data-Kuy) |
@@ -404,4 +404,4 @@ with info_right:
             st.markdown("**🐙 GitHub**\n\nKolaborasi kode & version control.")
 
 st.markdown("---")
-st.caption("© 2026 Kelompok 001 — Dashboard Program Makan Bergizi Gratis (MBG) Indonesia")
+st.caption("© 2026 Kelompok 1 — Dashboard Program Makan Bergizi Gratis (MBG) Indonesia")
