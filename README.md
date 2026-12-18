@@ -16,6 +16,6 @@ Dapat diakses [disini](https://github.com/nurulqurannn/big-data-kuy)
 [Indonesia Free Nutritious Meal MBG 2026](https://www.kaggle.com/datasets/luthfimuthathohirin/indonesia-makan-bergizi-gratis-mbg-telemetry) oleh Luthfi Muthathohirin, Kaggle, lisensi CC0 1.0.
 
 ## Atribusi
-Batas provinsi pada peta: [denyherianto/indonesia-geojson-topojson-maps-with-38-provinces](https://github.com/denyherianto/indonesia-geojson-topojson-maps-with-38-provinces), lisensi [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Perubahan: dua nama provinsi disesuaikan dan arah poligon dibalik.
+Batas provinsi pada peta: [denyherianto/indonesia-geojson-topojson-maps-with-38-provinces](https://github.com/denyherianto/indonesia-geojson-topojson-maps-with-38-provinces), lisensi [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Perubahan: penamaan dua provinsi disamakan dengan dataset dan format data batas wilayah disesuaikan.
 
 
