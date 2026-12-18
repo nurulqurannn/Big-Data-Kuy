@@ -104,7 +104,7 @@ fig1.update_layout(
     height=480,
 )
 fig1.update_traces(textposition="outside", textfont=dict(color=TEXT), cliponaxis=False)
-st.plotly_chart(fig1, use_container_width=True)
+st.plotly_chart(fig1, width="stretch")
 
 st.markdown("---")
 
@@ -148,7 +148,7 @@ fig2.update_layout(
     margin=dict(l=10, r=20, t=25, b=20),
     height=520,
 )
-st.plotly_chart(fig2, use_container_width=True)
+st.plotly_chart(fig2, width="stretch")
 
 st.markdown("---")
 
@@ -172,7 +172,7 @@ with col_a:
     style_figure(fig3a)
     fig3a.update_traces(textposition="inside", textinfo="percent", textfont=dict(color="white", size=12))
     fig3a.update_layout(showlegend=True, legend_title_text="Kategori", margin=dict(l=10, r=10, t=20, b=20), height=420)
-    st.plotly_chart(fig3a, use_container_width=True)
+    st.plotly_chart(fig3a, width="stretch")
 
 with col_b:
     # Average cost per beneficiary category
@@ -191,13 +191,13 @@ with col_b:
     style_figure(fig3b)
     fig3b.update_layout(
         coloraxis_showscale=False,
-        margin=dict(t=10, b=10),
+        margin=dict(l=10, r=70, t=10, b=10),
         height=400,
         yaxis_title="",
         xaxis_title="Rata-rata Biaya per Porsi (Rp)",
     )
     fig3b.update_traces(textposition="outside", textfont=dict(color=TEXT, size=11), cliponaxis=False)
-    st.plotly_chart(fig3b, use_container_width=True)
+    st.plotly_chart(fig3b, width="stretch")
 
 st.markdown("---")
 
@@ -230,7 +230,7 @@ fig4.update_layout(
     margin=dict(t=10, b=30),
     height=500,
 )
-st.plotly_chart(fig4, use_container_width=True)
+st.plotly_chart(fig4, width="stretch")
 
 st.markdown("---")
 
@@ -261,7 +261,7 @@ with col_w1:
         yaxis_title="",
     )
     fig5a.update_traces(textposition="outside", textfont=dict(color=TEXT), cliponaxis=False)
-    st.plotly_chart(fig5a, use_container_width=True)
+    st.plotly_chart(fig5a, width="stretch")
 
 with col_w2:
     st.markdown("**Rata-rata Sisa Makanan per Klaster Wilayah**")
@@ -269,11 +269,11 @@ with col_w2:
         viz_df.groupby("regional_cluster")["plate_waste_percentage"]
         .mean()
         .reset_index()
-        .sort_values("plate_waste_percentage", ascending=False)
+        .sort_values("plate_waste_percentage", ascending=True)
     )
     waste_cluster.columns = ["Klaster", "Avg Waste (%)"]
     fig5b = px.bar(
-        waste_cluster.sort_values("Avg Waste (%)", ascending=True),
+        waste_cluster,
         x="Avg Waste (%)",
         y="Klaster",
         orientation="h",
@@ -289,7 +289,7 @@ with col_w2:
         yaxis_title="",
     )
     fig5b.update_traces(textposition="outside", textfont=dict(color=TEXT), cliponaxis=False)
-    st.plotly_chart(fig5b, use_container_width=True)
+    st.plotly_chart(fig5b, width="stretch")
 
 st.markdown("---")
 
@@ -312,7 +312,7 @@ with col_p1:
     style_figure(fig6a)
     fig6a.update_traces(textposition="inside", textinfo="percent", textfont=dict(color="white", size=12))
     fig6a.update_layout(showlegend=True, legend_title_text="Jenis protein", margin=dict(l=10, r=10, t=20, b=20), height=420)
-    st.plotly_chart(fig6a, use_container_width=True)
+    st.plotly_chart(fig6a, width="stretch")
 
 with col_p2:
     protein_cost = (
@@ -333,12 +333,12 @@ with col_p2:
     style_figure(fig6b)
     fig6b.update_layout(
         coloraxis_showscale=False,
-        margin=dict(t=10, b=10),
+        margin=dict(l=10, r=70, t=10, b=10),
         height=400,
         yaxis_title="",
     )
     fig6b.update_traces(textposition="outside", textfont=dict(color=TEXT, size=11), cliponaxis=False)
-    st.plotly_chart(fig6b, use_container_width=True)
+    st.plotly_chart(fig6b, width="stretch")
 
 st.markdown("---")
 
@@ -381,7 +381,7 @@ fig7.update_layout(
     margin=dict(t=10, b=30),
     height=450,
 )
-st.plotly_chart(fig7, use_container_width=True)
+st.plotly_chart(fig7, width="stretch")
 
 st.markdown("---")
 
@@ -416,7 +416,7 @@ fig8.update_layout(
     height=600,
     xaxis_tickangle=-30,
 )
-st.plotly_chart(fig8, use_container_width=True)
+st.plotly_chart(fig8, width="stretch")
 
 st.markdown("---")
 
@@ -448,7 +448,7 @@ with col_econ1:
     fig9a.update_layout(title="Serapan Petani Lokal", showlegend=False, height=430,
                         margin=dict(l=10, r=45, t=55, b=20))
     fig9a.update_traces(textposition="outside", textfont=dict(color=TEXT), cliponaxis=False)
-    st.plotly_chart(fig9a, use_container_width=True)
+    st.plotly_chart(fig9a, width="stretch")
 
 with col_econ2:
     fig9b = px.bar(
@@ -462,7 +462,7 @@ with col_econ2:
     fig9b.update_layout(title="Skor Multiplier Ekonomi Lokal", showlegend=False, height=430,
                         margin=dict(l=10, r=45, t=55, b=20))
     fig9b.update_traces(textposition="outside", textfont=dict(color=TEXT), cliponaxis=False)
-    st.plotly_chart(fig9b, use_container_width=True)
+    st.plotly_chart(fig9b, width="stretch")
 
 # ── Correlation Heatmap ────────────────────────────────────────
 st.markdown("---")
@@ -494,4 +494,4 @@ fig10 = px.imshow(
 style_figure(fig10)
 fig10.update_layout(margin=dict(l=20, r=20, t=20, b=80), height=600)
 fig10.update_traces(textfont=dict(color=TEXT, size=10))
-st.plotly_chart(fig10, use_container_width=True)
+st.plotly_chart(fig10, width="stretch")

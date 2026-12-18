@@ -7,8 +7,9 @@ import pandas as pd
 import numpy as np
 import plotly.express as px
 import plotly.graph_objects as go
-from sklearn.linear_model import LinearRegression
-from sklearn.metrics import r2_score, mean_squared_error
+import statsmodels.api as sm
+from statsmodels.stats.diagnostic import het_breuschpagan
+from statsmodels.stats.outliers_influence import variance_inflation_factor
 
 # ── Load data ──────────────────────────────────────────────────
 FILE_PATH = "bigdata_kelompok.csv"
@@ -109,104 +110,140 @@ st.markdown("---")
 # ══════════════════════════════════════════════════════════════════
 st.header("📈 Analisis Regresi Linear Berganda")
 st.markdown(
-    "Analisis regresi untuk mengidentifikasi faktor-faktor yang mempengaruhi "
-    "variabel kunci dalam program MBG. Data yang digunakan sesuai filter di atas."
+    "Analisis regresi untuk mengidentifikasi faktor-faktor yang berasosiasi "
+    "dengan variabel kunci dalam program MBG. Data yang digunakan sesuai filter di atas."
 )
 
-# --- Helper function: run OLS regression and display results ---
-def run_regression(title, description, hypothesis, y_col, y_label, x_cols, x_labels, data, color_col=None):
-    """Run OLS regression with sklearn, display summary and CV-RMSE."""
+# --- Opsi variabel kontrol ---
+use_controls = st.checkbox(
+    "Tambahkan variabel kontrol: kategori penerima & klaster wilayah (dummy)",
+    value=True,
+    help="Mengontrol perbedaan rata-rata antar kategori penerima dan antar klaster wilayah.",
+)
+
+
+# --- Helper function: regresi OLS (statsmodels) + uji diagnostik ---
+def run_regression(title, description, hypothesis, y_col, y_label, x_cols, x_labels, data, note=None):
+    """OLS dengan standard error robust (HC3), VIF, dan uji Breusch-Pagan."""
 
     st.subheader(title)
     st.markdown(f"**Deskripsi:** {description}")
     st.markdown(f"**Hipotesis:** _{hypothesis}_")
+    if note:
+        st.warning(note, icon="⚠️")
 
-    # Prepare data — drop NaN
-    reg_data = data[x_cols + [y_col]].dropna()
+    control_cols = ["beneficiary_category", "regional_cluster"] if use_controls else []
+    reg_data = data[x_cols + [y_col] + control_cols].dropna()
 
-    if len(reg_data) < 10:
-        st.warning("Data terlalu sedikit untuk regresi (< 10 baris). Coba ubah filter.")
+    X = reg_data[x_cols].astype(float)
+    if control_cols:
+        dummies = pd.get_dummies(reg_data[control_cols], drop_first=True, dtype=float)
+        X = pd.concat([X, dummies], axis=1)
+    # Buang kolom yang nilainya sama semua (bisa terjadi setelah difilter)
+    X = X.loc[:, X.nunique() > 1]
+    y = reg_data[y_col].astype(float)
+
+    if len(reg_data) < max(30, 5 * (X.shape[1] + 1)):
+        st.warning("Data terlalu sedikit untuk regresi. Coba longgarkan filter.")
+        return
+    Z = (X - X.mean()) / X.std()
+    if y.nunique() < 2 or np.linalg.matrix_rank(Z.values) < X.shape[1]:
+        st.warning("Model tidak bisa diestimasi pada data terfilter ini (kolinearitas sempurna).")
         return
 
-    X = reg_data[x_cols].values
-    y = reg_data[y_col].values
+    X_const = sm.add_constant(X)
+    ols = sm.OLS(y, X_const).fit()
+    model = ols.get_robustcov_results(cov_type="HC3")
+    names = list(X_const.columns)
+    params = pd.Series(model.params, index=names)
+    pvals = pd.Series(model.pvalues, index=names)
+    ci = pd.DataFrame(model.conf_int(), index=names)
+    vif = {c: variance_inflation_factor(X_const.values, i)
+           for i, c in enumerate(names) if c != "const"}
+    bp_p = het_breuschpagan(ols.resid, X_const)[1]
 
-    # Fit model
-    model = LinearRegression()
-    model.fit(X, y)
-    y_pred = model.predict(X)
+    y_pred = ols.fittedvalues
+    rmse = np.sqrt(np.mean((y - y_pred) ** 2))
+    cv_rmse = rmse / y.mean() * 100 if y.mean() != 0 else 0
 
-    r2 = r2_score(y, y_pred)
-    adj_r2 = 1 - (1 - r2) * (len(y) - 1) / (len(y) - len(x_cols) - 1)
-    rmse = np.sqrt(mean_squared_error(y, y_pred))
-    mean_y = np.mean(y)
-    cv_rmse = (rmse / mean_y) * 100 if mean_y != 0 else 0
-
-    # --- Model summary metrics ---
+    # --- Ringkasan model ---
     met1, met2, met3, met4, met5 = st.columns(5)
-    with met1:
-        st.metric("R²", f"{r2:.4f}")
-    with met2:
-        st.metric("Adjusted R²", f"{adj_r2:.4f}")
-    with met3:
-        st.metric("RMSE", f"{rmse:,.2f}")
-    with met4:
-        if cv_rmse < 10:
-            cv_label = "CV-RMSE ✅"
-        elif cv_rmse < 20:
-            cv_label = "CV-RMSE 👍"
-        elif cv_rmse < 30:
-            cv_label = "CV-RMSE ⚠️"
-        else:
-            cv_label = "CV-RMSE ❌"
-        st.metric(cv_label, f"{cv_rmse:.2f}%")
-    with met5:
-        st.metric("N Observasi", f"{len(y):,}")
+    met1.metric("R²", f"{ols.rsquared:.4f}")
+    met2.metric("Adjusted R²", f"{ols.rsquared_adj:.4f}")
+    met3.metric("RMSE", f"{rmse:,.2f}")
+    met4.metric("CV-RMSE", f"{cv_rmse:.2f}%")
+    met5.metric("N Observasi", f"{len(y):,}")
 
-    st.caption("CV-RMSE: < 10% sangat baik | 10–20% baik | 20–30% moderat | > 30% lemah")
+    # --- Tabel koefisien ---
+    label_map = dict(zip(x_cols, x_labels))
+    main = [c for c in x_cols if c in X.columns]
+    shown = ["const"] + main
 
-    # --- Coefficients table ---
+    def stars(p):
+        return "***" if p < 0.01 else "**" if p < 0.05 else "*" if p < 0.10 else ""
+
     coef_df = pd.DataFrame({
-        "Variabel": ["(Intercept)"] + x_labels,
-        "Koefisien": [model.intercept_] + list(model.coef_),
+        "Variabel": ["(Intercept)"] + [label_map[c] for c in main],
+        "Koefisien": [f"{params[c]:.4f}{stars(pvals[c])}" for c in shown],
+        "p-value": ["< 0,001" if pvals[c] < 0.001 else f"{pvals[c]:.3f}".replace(".", ",") for c in shown],
+        "CI 95% bawah": [f"{ci.loc[c, 0]:.4f}" for c in shown],
+        "CI 95% atas": [f"{ci.loc[c, 1]:.4f}" for c in shown],
+        "VIF": ["–"] + [f"{vif[c]:.1f}" for c in main],
     })
-    coef_df["Koefisien"] = coef_df["Koefisien"].map(lambda x: f"{x:.4f}")
-
     st.markdown("**Koefisien Regresi:**")
-    st.dataframe(coef_df, use_container_width=True, hide_index=True)
+    st.dataframe(coef_df, width="stretch", hide_index=True)
+    st.caption(
+        "*** p < 0,01; ** p < 0,05; * p < 0,10. Standard error robust (HC3)."
+        + (" Dummy kategori penerima & klaster wilayah ikut dimasukkan tetapi tidak ditampilkan."
+           if control_cols else "")
+    )
 
-    # --- Interpretation ---
+    # --- Uji diagnostik ---
+    st.markdown("**Uji Diagnostik:**")
+    high_vif = [label_map[c] for c in main if vif[c] > 10]
+    if high_vif:
+        st.markdown(f"- **Multikolinearitas:** VIF > 10 pada {', '.join(high_vif)}. "
+                    "Koefisiennya tidak stabil, jadi jangan ditafsirkan sendiri-sendiri.")
+    else:
+        st.markdown("- **Multikolinearitas:** semua VIF variabel utama ≤ 10.")
+    bp_text = "< 0,001" if bp_p < 0.001 else f"= {bp_p:.3f}".replace(".", ",")
+    if bp_p < 0.05:
+        st.markdown(f"- **Breusch-Pagan:** p {bp_text}, ada heteroskedastisitas. "
+                    "Karena itu p-value dan CI memakai standard error robust.")
+    else:
+        st.markdown(f"- **Breusch-Pagan:** p {bp_text}, tidak terdeteksi heteroskedastisitas.")
+
+    # --- Interpretasi ---
     st.markdown("**Interpretasi Singkat:**")
-    for i, (label, coef) in enumerate(zip(x_labels, model.coef_)):
-        direction = "↑ meningkatkan" if coef > 0 else "↓ menurunkan"
-        st.markdown(f"- **{label}**: setiap kenaikan 1 satuan {direction} {y_label} sebesar **{abs(coef):.4f}**")
+    for c in main:
+        if pvals[c] < 0.05:
+            arah = "lebih tinggi" if params[c] > 0 else "lebih rendah"
+            st.markdown(f"- **{label_map[c]}**: kenaikan 1 satuan berasosiasi dengan {y_label} "
+                        f"yang {arah} **{abs(params[c]):.4f}**, dengan variabel lain tetap.")
+        else:
+            st.markdown(f"- **{label_map[c]}**: tidak signifikan pada taraf 5%.")
+    st.caption(
+        f"Model menjelaskan {ols.rsquared * 100:.1f}% variasi {y_label}. Dengan sampel besar, "
+        "pengaruh yang sangat kecil pun bisa signifikan, jadi lihat juga besar koefisiennya. "
+        "Asosiasi tidak berarti sebab-akibat."
+    )
 
     # --- Scatter: Actual vs Predicted ---
     fig = go.Figure()
-    fig.add_trace(go.Scatter(
-        x=y, y=y_pred,
-        mode="markers",
-        marker=dict(size=4, opacity=0.4, color="#636EFA"),
-        name="Data",
+    fig.add_trace(go.Scattergl(
+        x=y, y=y_pred, mode="markers",
+        marker=dict(size=4, opacity=0.4, color="#286B96"), name="Data",
     ))
-    # Perfect prediction line
-    min_val = min(y.min(), y_pred.min())
-    max_val = max(y.max(), y_pred.max())
+    lo, hi = min(y.min(), y_pred.min()), max(y.max(), y_pred.max())
     fig.add_trace(go.Scatter(
-        x=[min_val, max_val], y=[min_val, max_val],
-        mode="lines",
-        line=dict(color="red", dash="dash", width=2),
-        name="Perfect Fit",
+        x=[lo, hi], y=[lo, hi], mode="lines",
+        line=dict(color="#B94A48", dash="dash", width=2), name="Prediksi sempurna",
     ))
     fig.update_layout(
-        title=f"Actual vs Predicted — {y_label}",
-        xaxis_title=f"Actual {y_label}",
-        yaxis_title=f"Predicted {y_label}",
-        height=400,
-        showlegend=True,
+        title=f"Aktual vs Prediksi: {y_label}",
+        xaxis_title=f"{y_label} aktual", yaxis_title=f"{y_label} prediksi", height=400,
     )
-    st.plotly_chart(fig, use_container_width=True)
-
+    st.plotly_chart(fig, width="stretch")
     st.markdown("---")
 
 
@@ -275,6 +312,9 @@ with tab3:
         hypothesis="Logistik yang buruk (jarak jauh, pendinginan cepat, transit lama) → risiko pembusukan naik",
         y_col="spoilage_risk_index",
         y_label="Spoilage Risk Index",
+        note="Laju pendinginan di dataset ini dihitung dari suhu tiba dan waktu transit "
+             "(± (75 − suhu tiba) ÷ waktu transit), jadi variabel X saling terkait. "
+             "Baca koefisien masing-masing variabel dengan hati-hati.",
         x_cols=[
             "delivery_distance_km",
             "transit_cooling_rate_c_per_min",
@@ -299,6 +339,9 @@ with tab4:
         hypothesis="Waste tinggi + jarak jauh + biaya bahan tinggi → biaya efektif per porsi membengkak",
         y_col="waste_adjusted_effective_cost_idr",
         y_label="Biaya Efektif (Rp)",
+        note="Di dataset ini, biaya efektif dihitung dengan rumus: total biaya ÷ (1 − % sisa makanan). "
+             "Karena % sisa makanan ada di rumus Y sekaligus menjadi variabel X, R² yang tinggi "
+             "adalah akibat rumus, bukan temuan empiris.",
         x_cols=[
             "raw_ingredient_cost_per_portion_idr",
             "delivery_distance_km",
@@ -342,7 +385,7 @@ selected_cols = st.multiselect(
 if selected_cols:
     st.dataframe(
         filtered[selected_cols],
-        use_container_width=True,
+        width="stretch",
         height=500,
     )
 else:
@@ -360,7 +403,7 @@ if "confidence_score" in numeric_cols:
 
 st.dataframe(
     filtered[numeric_cols].describe().round(2).T,
-    use_container_width=True,
+    width="stretch",
 )
 
 st.markdown("---")

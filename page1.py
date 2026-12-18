@@ -45,9 +45,17 @@ pelaksanaan Program Makan Bergizi Gratis (MBG).
 **Sumber/status data:** Kaggle.com
 """)
 
+st.info(
+    "**Catatan data:** beberapa ciri dataset ini (kolom penjelasan otomatis, skor keyakinan, "
+    "dan tier yang mengikuti ambang batas yang sangat teratur) mengindikasikan data sintetis. "
+    "Hasil di dashboard ini menggambarkan pola dalam dataset, bukan kondisi resmi "
+    "pelaksanaan MBG di lapangan.",
+    icon="ℹ️",
+)
+
 st.markdown("---")
 
-st.image("sampul mbg.png", use_container_width=True)
+st.image("sampul mbg.png", width="stretch")
 
 # ── KPI Metrics Row 1 ─────────────────────────────────────────
 st.subheader("📌Ringkasan Indikator Utama📌")
@@ -145,7 +153,7 @@ with col_chart:
         margin=dict(t=20, b=20, l=20, r=20),
         height=350,
     )
-    st.plotly_chart(fig_tier, use_container_width=True)
+    st.plotly_chart(fig_tier, width="stretch")
 
 with col_detail:
     for _, row in tier_counts.sort_values("count", ascending=False).iterrows():
@@ -177,7 +185,7 @@ fig_prov.update_layout(
     height=400,
 )
 fig_prov.update_traces(textposition="outside")
-st.plotly_chart(fig_prov, use_container_width=True)
+st.plotly_chart(fig_prov, width="stretch")
 
 st.markdown("---")
 

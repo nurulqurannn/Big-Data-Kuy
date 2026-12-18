@@ -146,6 +146,8 @@ pages = [
     st.Page("page1.py", title="Beranda",       icon="🏠"),
     st.Page("page2.py", title="Data Explorer", icon="🔍"),
     st.Page("page3.py", title="Visualisasi",   icon="📊"),
+    st.Page("page5.py", title="Peta Provinsi", icon="🗺️"),
+    st.Page("page6.py", title="Temuan & Rekomendasi", icon="💡"),
     st.Page("page4.py", title="Profil Tim",    icon="👥"),
 ]
 
